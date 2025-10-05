@@ -56,7 +56,7 @@ export default function SessionsPage() {
       setSessions((prev) => prev.filter((session) => session.id !== sessionId));
       toast.success("Сессия удалена");
     } catch (e: any) {
-      toast.error(e.message || "Не удалос�� удалить сессию");
+      toast.error(e.message || "Не удалось удалить сессию");
     } finally {
       setDeletingId(null);
     }
@@ -93,7 +93,11 @@ export default function SessionsPage() {
               </div>
               <div className="flex gap-2">
                 <Button variant="destructive" onClick={() => handleDelete(s.id)} disabled={deletingId === s.id}>Удалить</Button>
-                <Link to={`/session/${s.id}`}><Button>Открыть</Button></Link>
+                <Link to={`/session/${s.id}`}>
+                  <Button className="bg-emerald-500 text-white hover:bg-emerald-500/90">
+                    Открыть
+                  </Button>
+                </Link>
               </div>
             </li>
           ))}
