@@ -64,11 +64,10 @@ export default function SessionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border bg-card p-6 shadow-sm">
-        <h1 className="text-3xl font-extrabold tracking-tight">Игровые сессии</h1>
-        <p className="mt-2 text-muted-foreground">Создайте новую или присоединяйтесь к существующей сессии.</p>
-        <form onSubmit={onCreate} className="mt-4 flex flex-col gap-3 sm:flex-row">
-          <Input name="name" placeholder="Название партии" />
+      <div className="flex flex-col items-center rounded-2xl border bg-card p-6 text-center shadow-sm">
+        <p className="text-muted-foreground">Создайте новую или присоединяйтесь к существующей сессии.</p>
+        <form onSubmit={onCreate} className="mt-4 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
+          <Input name="name" placeholder="Название партии" className="sm:flex-1" />
           <Button disabled={creating} type="submit">Создать</Button>
         </form>
       </div>
