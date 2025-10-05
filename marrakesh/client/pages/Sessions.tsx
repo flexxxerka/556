@@ -66,8 +66,8 @@ export default function SessionsPage() {
     <div className="space-y-6">
       <div className="flex flex-col items-center rounded-2xl border bg-card p-6 text-center shadow-sm">
         <p className="text-muted-foreground">Создайте новую или присоединяйтесь к существующей сессии.</p>
-        <form onSubmit={onCreate} className="mt-4 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
-          <Input name="name" placeholder="Название партии" className="sm:flex-1" />
+        <form onSubmit={onCreate} className="mt-4 flex w-full max-w-md flex-col gap-3">
+          <Input name="name" placeholder="Название партии" />
           <Button disabled={creating} type="submit">Создать</Button>
         </form>
       </div>
