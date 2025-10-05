@@ -12,6 +12,7 @@ export default function SessionsPage() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
     refresh();
@@ -48,6 +49,19 @@ export default function SessionsPage() {
     }
   }
 
+  async function handleDelete(sessionId: string) {
+    try {
+      setDeletingId(sessionId);
+      await API.deleteSession(sessionId, token ?? undefined);
+      setSessions((prev) => prev.filter((session) => session.id !== sessionId));
+      toast.success("Сессия удалена");
+    } catch (e: any) {
+      toast.error(e.message || "Не удалос�� удалить сессию");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border bg-card p-6 shadow-sm">
@@ -78,7 +92,7 @@ export default function SessionsPage() {
                 <div className="mt-1 text-sm text-muted-foreground">Игроков: {s.players?.length ?? 0}</div>
               </div>
               <div className="flex gap-2">
-                <Button variant="outline" onClick={async ()=>{ try { const x = await API.autoOrder(s.id, token ?? undefined); setSessions(prev=>prev.map(p=>p.id===s.id?x:p)); toast.success("Очередность назначена"); } catch(e:any){ toast.error(e.message||"Ошибка"); } }}>Авто‑очередность</Button>
+                <Button variant="destructive" onClick={() => handleDelete(s.id)} disabled={deletingId === s.id}>Удалить</Button>
                 <Link to={`/session/${s.id}`}><Button>Открыть</Button></Link>
               </div>
             </li>
