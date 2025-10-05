@@ -11,7 +11,13 @@ export interface Token {
 
 export type Dir = "N" | "E" | "S" | "W";
 
-export interface RugTopCell { ownerId?: string; color?: string; textureUrl?: string }
+export interface RugTopCell {
+  ownerId?: string;
+  color?: string;
+  textureUrl?: string;
+  orientation?: "H" | "V";
+  segment?: "start" | "end";
+}
 
 export function Board({
   size = 7,
@@ -75,6 +81,8 @@ export function Board({
             const top = rugsTop?.[y]?.[x];
             const color = top?.color;
             const texture = top?.textureUrl;
+            const orientation = top?.orientation;
+            const segment = top?.segment;
             return (
               <button
                 key={i}
@@ -88,8 +96,22 @@ export function Board({
                     style={{
                       backgroundColor: color,
                       backgroundImage: texture ? `url(${texture})` : undefined,
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
+                      backgroundSize:
+                        orientation === "H"
+                          ? "200% 100%"
+                          : orientation === "V"
+                            ? "100% 200%"
+                            : "cover",
+                      backgroundPosition:
+                        orientation === "H"
+                          ? segment === "end"
+                            ? "right center"
+                            : "left center"
+                          : orientation === "V"
+                            ? segment === "end"
+                              ? "center bottom"
+                              : "center top"
+                            : "center",
                       backgroundRepeat: "no-repeat",
                     }}
                   />
