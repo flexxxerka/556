@@ -158,29 +158,6 @@ export function Board({
               const t = tokens[0]!;
               const { base, transform } = arrowPos(kind, t);
               const rot = arrowRotation(kind);
-              const icon =
-                kind === "forward" ? (
-                  <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
-                    <path
-                      d="M12 3l7 7h-4v11h-6V10H5l7-7z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                ) : kind === "left" ? (
-                  <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
-                    <path
-                      d="M10 4l-7 7 7 7v-4h11v-6H10V4z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
-                    <path
-                      d="M14 4v4H3v6h11v4l7-7-7-7z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                );
               return (
                 <button
                   key={kind}
@@ -192,7 +169,12 @@ export function Board({
                   }}
                   aria-label={kind}
                 >
-                  {icon}
+                  <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
+                    <path
+                      d="M12 3l7 7h-4v11h-6V10H5l7-7z"
+                      fill="currentColor"
+                    />
+                  </svg>
                 </button>
               );
             })}
