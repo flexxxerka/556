@@ -67,7 +67,8 @@ export function Board({
   }
 
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[720px] overflow-hidden rounded-xl border border-border bg-amber-50 p-2 shadow-inner"
+    <div
+      className="relative mx-auto aspect-square w-full max-w-[720px] overflow-hidden rounded-xl border border-border bg-amber-50 p-2 shadow-inner"
       style={backgroundUrl ? { backgroundImage: `url(${backgroundUrl})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
     >
       <div className="absolute" style={{ inset: `${INSET}%` }}>
@@ -157,17 +158,41 @@ export function Board({
               const t = tokens[0]!;
               const { base, transform } = arrowPos(kind, t);
               const rot = arrowRotation(kind);
+              const icon =
+                kind === "forward" ? (
+                  <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
+                    <path
+                      d="M12 3l7 7h-4v11h-6V10H5l7-7z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                ) : kind === "left" ? (
+                  <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
+                    <path
+                      d="M10 4l-7 7 7 7v-4h11v-6H10V4z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
+                    <path
+                      d="M14 4v4H3v6h11v4l7-7-7-7z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                );
               return (
                 <button
                   key={kind}
                   onClick={() => { if (kind !== "forward") onRotate?.(kind); }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 rounded-md bg-emerald-600/90 p-1.5 text-white shadow hover:bg-emerald-700 focus:outline-none"
-                  style={{ ...base, transform: `${transform} rotate(${rot}deg)` }}
+                  className="absolute flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-emerald-600/95 text-white shadow-lg ring-2 ring-white/40 transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-300"
+                  style={{
+                    ...base,
+                    transform: `${transform} rotate(${rot}deg)`,
+                  }}
                   aria-label={kind}
                 >
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 4l-8 8h5v8h6v-8h5l-8-8z" />
-                  </svg>
+                  {icon}
                 </button>
               );
             })}
