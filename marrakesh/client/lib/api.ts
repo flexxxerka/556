@@ -151,6 +151,21 @@ export const API = {
     saveSession(updated); const states = getStates(); const st = states[sessionId]; if (st) { states[sessionId] = { ...st, activePlayerId: updated.activePlayerId }; setStates(states); }
     return updated;
   },
+  async deleteSession(sessionId: string, token?: string) {
+    const me = getUserByToken(token);
+    if (!me) throw new Error("Требуется вход в систему");
+    const sessions = getSessions();
+    const existing = sessions.find((session) => session.id === sessionId);
+    if (!existing) throw new Error("Сессия не найдена");
+    if (!existing.players.some((player) => player.id === me.id)) throw new Error("Нет доступа");
+    const remaining = sessions.filter((session) => session.id !== sessionId);
+    setSessions(remaining);
+    const states = getStates();
+    if (states[sessionId]) {
+      delete states[sessionId];
+      setStates(states);
+    }
+  },
   async getSession(sessionId: string, _token?: string): Promise<Session> { return requireSession(sessionId); },
   async getGameState(sessionId: string, _token?: string) { const s = requireSession(sessionId); const st = ensureGameState(s); return st; },
 
