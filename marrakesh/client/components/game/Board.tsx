@@ -11,7 +11,7 @@ export interface Token {
 
 export type Dir = "N" | "E" | "S" | "W";
 
-export interface RugTopCell { ownerId?: string; color?: string }
+export interface RugTopCell { ownerId?: string; color?: string; textureUrl?: string }
 
 export function Board({
   size = 7,
@@ -74,6 +74,7 @@ export function Board({
             const y = Math.floor(i / size);
             const top = rugsTop?.[y]?.[x];
             const color = top?.color;
+            const texture = top?.textureUrl;
             return (
               <button
                 key={i}
@@ -82,7 +83,16 @@ export function Board({
                 aria-label={`cell-${x}-${y}`}
               >
                 {color ? (
-                  <div className="absolute inset-0 m-[2px] rounded-sm opacity-90" style={{ backgroundColor: color }} />
+                  <div
+                    className="absolute inset-0 m-[2px] rounded-sm opacity-90"
+                    style={{
+                      backgroundColor: color,
+                      backgroundImage: texture ? `url(${texture})` : undefined,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                      backgroundRepeat: "no-repeat",
+                    }}
+                  />
                 ) : null}
                 {highlight?.some((h) => h.x === x && h.y === y) ? (
                   <div className="absolute inset-0 rounded-sm ring-2 ring-sky-500/80" style={{ boxShadow: "inset 0 0 0 2px rgba(14,165,233,0.8)" }} />
