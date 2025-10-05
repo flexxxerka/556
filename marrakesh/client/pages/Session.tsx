@@ -59,12 +59,40 @@ export default function SessionPage() {
 
   const rugsTop = useMemo(() => {
     const n = size; const grid = state?.rugsGrid; if (!grid) return [] as any;
-    return grid.map((row) =>
-      row.map((cell) => {
+    return grid.map((row, y) =>
+      row.map((cell, x) => {
         const top = cell.stack.at(-1);
-        return top
-          ? { ownerId: top.ownerId, color: colorFor(top.ownerId), textureUrl: RUG_TEXTURE_URL }
-          : undefined;
+        if (!top) return undefined;
+        const { ownerId, rugId } = top;
+        const right = grid[y]?.[x + 1]?.stack.at(-1);
+        const left = grid[y]?.[x - 1]?.stack.at(-1);
+        const down = grid[y + 1]?.[x]?.stack.at(-1);
+        const up = grid[y - 1]?.[x]?.stack.at(-1);
+
+        let orientation: "H" | "V" | undefined;
+        let segment: "start" | "end" | undefined;
+
+        if (right?.rugId === rugId) {
+          orientation = "H";
+          segment = "start";
+        } else if (left?.rugId === rugId) {
+          orientation = "H";
+          segment = "end";
+        } else if (down?.rugId === rugId) {
+          orientation = "V";
+          segment = "start";
+        } else if (up?.rugId === rugId) {
+          orientation = "V";
+          segment = "end";
+        }
+
+        return {
+          ownerId,
+          color: ownerId ? colorFor(ownerId) : undefined,
+          textureUrl: RUG_TEXTURE_URL,
+          orientation,
+          segment,
+        };
       }),
     );
   }, [state, size]);
