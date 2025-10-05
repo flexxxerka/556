@@ -1,11 +1,13 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
+import { Link, useLocation } from "react-router-dom";
 
 export default function Header() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const isHome = location.pathname === "/";
+  const isAuthPage = location.pathname === "/auth";
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
@@ -27,9 +29,9 @@ export default function Header() {
                 <a href="#new" className="hidden sm:block"><Button>Создать партию</Button></a>
               ) : null}
             </div>
-          ) : (
+          ) : !isAuthPage ? (
             <Link to="/auth"><Button variant="outline">Вход / Регистрация</Button></Link>
-          )}
+          ) : null}
         </div>
       </div>
     </header>
