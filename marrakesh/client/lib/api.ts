@@ -38,6 +38,7 @@ function ensureGameState(session: Session): GameState {
   const all = getStates(); const cur = all[session.id];
   if (cur) {
     const playerIds = new Set(session.players.map((p) => p.id));
+    const count = session.players.length;
     const balances = { ...(cur.balances || {}) };
     const rugsLeft = { ...(cur.rugsLeft || {}) };
     let changed = false;
@@ -50,8 +51,8 @@ function ensureGameState(session: Session): GameState {
     }
     for (const id of playerIds) {
       if (!(id in balances)) {
-        balances[id] = defaultCoinsForCount(playerIds.size);
-        rugsLeft[id] = defaultRugsForCount(playerIds.size);
+        balances[id] = defaultCoinsForCount(count);
+        rugsLeft[id] = defaultRugsForCount(count);
         changed = true;
       }
     }
