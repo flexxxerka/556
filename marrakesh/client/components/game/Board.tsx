@@ -11,7 +11,13 @@ export interface Token {
 
 export type Dir = "N" | "E" | "S" | "W";
 
-export interface RugTopCell { ownerId?: string; color?: string }
+export interface RugTopCell {
+  ownerId?: string;
+  color?: string;
+  textureUrl?: string;
+  orientation?: "H" | "V";
+  segment?: "start" | "end";
+}
 
 export function Board({
   size = 7,
@@ -61,7 +67,8 @@ export function Board({
   }
 
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[720px] overflow-hidden rounded-xl border border-border bg-amber-50 p-2 shadow-inner"
+    <div
+      className="relative mx-auto aspect-square w-full max-w-[720px] overflow-hidden rounded-xl border border-border bg-amber-50 p-2 shadow-inner"
       style={backgroundUrl ? { backgroundImage: `url(${backgroundUrl})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
     >
       <div className="absolute" style={{ inset: `${INSET}%` }}>
@@ -74,6 +81,9 @@ export function Board({
             const y = Math.floor(i / size);
             const top = rugsTop?.[y]?.[x];
             const color = top?.color;
+            const texture = top?.textureUrl;
+            const orientation = top?.orientation;
+            const segment = top?.segment;
             return (
               <button
                 key={i}
@@ -82,7 +92,30 @@ export function Board({
                 aria-label={`cell-${x}-${y}`}
               >
                 {color ? (
-                  <div className="absolute inset-0 m-[2px] rounded-sm opacity-90" style={{ backgroundColor: color }} />
+                  <div
+                    className="absolute inset-0 m-[2px] rounded-sm opacity-90"
+                    style={{
+                      backgroundColor: color,
+                      backgroundImage: texture ? `url(${texture})` : undefined,
+                      backgroundSize:
+                        orientation === "H"
+                          ? "200% 100%"
+                          : orientation === "V"
+                            ? "100% 200%"
+                            : "cover",
+                      backgroundPosition:
+                        orientation === "H"
+                          ? segment === "end"
+                            ? "right center"
+                            : "left center"
+                          : orientation === "V"
+                            ? segment === "end"
+                              ? "center bottom"
+                              : "center top"
+                            : "center",
+                      backgroundRepeat: "no-repeat",
+                    }}
+                  />
                 ) : null}
                 {highlight?.some((h) => h.x === x && h.y === y) ? (
                   <div className="absolute inset-0 rounded-sm ring-2 ring-sky-500/80" style={{ boxShadow: "inset 0 0 0 2px rgba(14,165,233,0.8)" }} />
@@ -129,12 +162,18 @@ export function Board({
                 <button
                   key={kind}
                   onClick={() => { if (kind !== "forward") onRotate?.(kind); }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 rounded-md bg-emerald-600/90 p-1.5 text-white shadow hover:bg-emerald-700 focus:outline-none"
-                  style={{ ...base, transform: `${transform} rotate(${rot}deg)` }}
+                  className="absolute flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-emerald-600/95 text-white shadow-lg ring-2 ring-white/40 transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-300"
+                  style={{
+                    ...base,
+                    transform: `${transform} rotate(${rot}deg)`,
+                  }}
                   aria-label={kind}
                 >
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 4l-8 8h5v8h6v-8h5l-8-8z" />
+                  <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
+                    <path
+                      d="M12 3l7 7h-4v11h-6V10H5l7-7z"
+                      fill="currentColor"
+                    />
                   </svg>
                 </button>
               );

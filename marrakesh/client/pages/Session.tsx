@@ -7,9 +7,11 @@ import { useAuth } from "@/context/AuthContext";
 import { GameState, Session } from "@shared/api";
 import { toast } from "sonner";
 
+const RUG_TEXTURE_URL = "https://cdn.builder.io/api/v1/image/assets%2F9c98f74ce2d9433495c720297d8c0a5c%2F22506cd4c0d54c62a09870a1145f0ae3?format=webp&width=800";
+
 export default function SessionPage() {
   const { id = "" } = useParams();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const [session, setSession] = useState<Session | null>(null);
   const [state, setState] = useState<GameState | null>(null);
   const [placingPhase, setPlacingPhase] = useState<0 | 1 | 2>(0); // 0=not placing, 1=pick first, 2=pick second
@@ -19,13 +21,16 @@ export default function SessionPage() {
   useEffect(() => {
     (async () => {
       try {
-        const s = await API.getSession(id, token ?? undefined);
+        let s = await API.getSession(id, token ?? undefined);
+        if (user && !s.players.some((p) => p.id === user.id)) {
+          s = await API.joinSession(id, token ?? undefined);
+        }
         setSession(s);
       } catch (e: any) {
         toast.error(e.message || "Сессия не найдена");
       }
     })();
-  }, [id, token]);
+  }, [id, token, user]);
 
   useEffect(() => {
     function startPoll() {
@@ -57,11 +62,46 @@ export default function SessionPage() {
 
   const rugsTop = useMemo(() => {
     const n = size; const grid = state?.rugsGrid; if (!grid) return [] as any;
-    return grid.map((row) => row.map((cell) => { const top = cell.stack.at(-1); return top ? { ownerId: top.ownerId, color: colorFor(top.ownerId) } : undefined; }));
+    return grid.map((row, y) =>
+      row.map((cell, x) => {
+        const top = cell.stack.at(-1);
+        if (!top) return undefined;
+        const { ownerId, rugId } = top;
+        const right = grid[y]?.[x + 1]?.stack.at(-1);
+        const left = grid[y]?.[x - 1]?.stack.at(-1);
+        const down = grid[y + 1]?.[x]?.stack.at(-1);
+        const up = grid[y - 1]?.[x]?.stack.at(-1);
+
+        let orientation: "H" | "V" | undefined;
+        let segment: "start" | "end" | undefined;
+
+        if (right?.rugId === rugId) {
+          orientation = "H";
+          segment = "start";
+        } else if (left?.rugId === rugId) {
+          orientation = "H";
+          segment = "end";
+        } else if (down?.rugId === rugId) {
+          orientation = "V";
+          segment = "start";
+        } else if (up?.rugId === rugId) {
+          orientation = "V";
+          segment = "end";
+        }
+
+        return {
+          ownerId,
+          color: ownerId ? colorFor(ownerId) : undefined,
+          textureUrl: RUG_TEXTURE_URL,
+          orientation,
+          segment,
+        };
+      }),
+    );
   }, [state, size]);
 
   async function onRotate(turn: "left" | "right") {
-    try { const st = await API.rotate(id, turn, token ?? undefined); setState(st); } catch (e: any) { toast.error(e.message || "Ошибка поворота"); }
+    try { const st = await API.rotate(id, turn, token ?? undefined); setState(st); } catch (e: any) { toast.error(e.message || "��шибка поворота"); }
   }
   async function onRoll() {
     try { const st = await API.rollDice(id, token ?? undefined); setState(st); setPlacingPhase(1); setFirstCell(null); } catch (e: any) { toast.error(e.message || "Ошибка броска"); }

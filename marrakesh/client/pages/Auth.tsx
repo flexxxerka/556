@@ -51,7 +51,7 @@ export default function AuthPage() {
 
   return (
     <div className="mx-auto max-w-md p-6">
-      <h1 className="mb-6 text-center text-3xl font-extrabold">Аккаунт</h1>
+      <h1 className="mb-6 text-center text-3xl font-extrabold">Добро пожаловать!</h1>
       <Tabs defaultValue="login" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="login">Вход</TabsTrigger>

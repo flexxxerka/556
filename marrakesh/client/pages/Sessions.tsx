@@ -12,6 +12,7 @@ export default function SessionsPage() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
     refresh();
@@ -48,12 +49,24 @@ export default function SessionsPage() {
     }
   }
 
+  async function handleDelete(sessionId: string) {
+    try {
+      setDeletingId(sessionId);
+      await API.deleteSession(sessionId, token ?? undefined);
+      setSessions((prev) => prev.filter((session) => session.id !== sessionId));
+      toast.success("Сессия удалена");
+    } catch (e: any) {
+      toast.error(e.message || "Не удалось удалить сессию");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border bg-card p-6 shadow-sm">
-        <h1 className="text-3xl font-extrabold tracking-tight">Игровые сессии</h1>
-        <p className="mt-2 text-muted-foreground">Создайте новую или присоединяйтесь к существующей сессии.</p>
-        <form onSubmit={onCreate} className="mt-4 flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col items-center rounded-2xl border bg-card p-6 text-center shadow-sm">
+        <p className="text-muted-foreground">Создайте новую или присоединяйтесь к существующей сессии.</p>
+        <form onSubmit={onCreate} className="mt-4 flex w-full max-w-md flex-col gap-3">
           <Input name="name" placeholder="Название партии" />
           <Button disabled={creating} type="submit">Создать</Button>
         </form>
@@ -78,8 +91,12 @@ export default function SessionsPage() {
                 <div className="mt-1 text-sm text-muted-foreground">Игроков: {s.players?.length ?? 0}</div>
               </div>
               <div className="flex gap-2">
-                <Button variant="outline" onClick={async ()=>{ try { const x = await API.autoOrder(s.id, token ?? undefined); setSessions(prev=>prev.map(p=>p.id===s.id?x:p)); toast.success("Очередность назначена"); } catch(e:any){ toast.error(e.message||"Ошибка"); } }}>Авто‑очередность</Button>
-                <Link to={`/session/${s.id}`}><Button>Открыть</Button></Link>
+                <Button variant="destructive" onClick={() => handleDelete(s.id)} disabled={deletingId === s.id}>Удалить</Button>
+                <Link to={`/session/${s.id}`}>
+                  <Button className="bg-emerald-500 text-white hover:bg-emerald-500/90">
+                    Открыть
+                  </Button>
+                </Link>
               </div>
             </li>
           ))}
