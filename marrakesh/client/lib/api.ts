@@ -35,13 +35,38 @@ function getUserByToken(token?: string | null): User | null {
 function emptyGrid(n: number): RugCell[][] { return Array.from({ length: n }, () => Array.from({ length: n }, () => ({ stack: [] })) ); }
 
 function ensureGameState(session: Session): GameState {
-  const all = getStates(); const cur = all[session.id]; if (cur) return cur;
+  const all = getStates(); const cur = all[session.id];
+  if (cur) {
+    const playerIds = new Set(session.players.map((p) => p.id));
+    const balances = { ...(cur.balances || {}) };
+    const rugsLeft = { ...(cur.rugsLeft || {}) };
+    let changed = false;
+    for (const id of Object.keys(balances)) {
+      if (!playerIds.has(id)) {
+        delete balances[id];
+        delete rugsLeft[id];
+        changed = true;
+      }
+    }
+    for (const id of playerIds) {
+      if (!(id in balances)) {
+        balances[id] = defaultCoinsForCount(playerIds.size);
+        rugsLeft[id] = defaultRugsForCount(playerIds.size);
+        changed = true;
+      }
+    }
+    if (changed) {
+      const updated: GameState = { ...cur, balances, rugsLeft };
+      all[session.id] = updated;
+      setStates(all);
+      return updated;
+    }
+    return cur;
+  }
   const balances: Record<string, number> = {}; const rugsLeft: Record<string, number> = {};
   const count = session.players.length;
-  let startCoins = 30; let startRugs = 12;
-  if (count === 2) { startCoins = 60; startRugs = 24; }
-  else if (count === 3) { startCoins = 40; startRugs = 15; }
-  else if (count === 4) { startCoins = 30; startRugs = 12; }
+  const startCoins = defaultCoinsForCount(count);
+  const startRugs = defaultRugsForCount(count);
   for (const p of session.players) { balances[p.id] = startCoins; rugsLeft[p.id] = startRugs; }
   const initial: GameState = {
     id: generateId(), sessionId: session.id, status: "active", activePlayerId: session.turnOrder?.[0],
@@ -49,6 +74,18 @@ function ensureGameState(session: Session): GameState {
     direction: "N", boardSize: DEFAULT_BOARD, rugsGrid: emptyGrid(DEFAULT_BOARD), balances, rugsLeft, lastRoll: undefined,
   };
   all[session.id] = initial; setStates(all); return initial;
+}
+
+function defaultCoinsForCount(count: number) {
+  if (count === 2) return 60;
+  if (count === 3) return 40;
+  return 30;
+}
+
+function defaultRugsForCount(count: number) {
+  if (count === 2) return 24;
+  if (count === 3) return 15;
+  return 12;
 }
 
 function nextPlayerId(session: Session, currentId?: string) { const order = session.turnOrder || []; if (order.length === 0) return undefined; const idx = currentId ? order.indexOf(currentId) : -1; const next = order[(idx + 1) % order.length]; return next; }
@@ -149,6 +186,44 @@ export const API = {
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     const updated: Session = { ...s, turnOrder: order, activePlayerId: order[0], status: s.players.length > 0 ? "active" : s.status };
     saveSession(updated); const states = getStates(); const st = states[sessionId]; if (st) { states[sessionId] = { ...st, activePlayerId: updated.activePlayerId }; setStates(states); }
+    return updated;
+  },
+  async joinSession(sessionId: string, token?: string): Promise<Session> {
+    const me = getUserByToken(token);
+    if (!me) throw new Error("Требуется вход в систему");
+    const sessions = getSessions();
+    const idx = sessions.findIndex((session) => session.id === sessionId);
+    if (idx === -1) throw new Error("Сессия не найдена");
+    const session = sessions[idx];
+    if (session.players.some((p) => p.id === me.id)) return session;
+    const updatedPlayers = [...session.players, me];
+    const turnOrder = session.turnOrder.includes(me.id) ? session.turnOrder : [...session.turnOrder, me.id];
+    const updated: Session = {
+      ...session,
+      players: updatedPlayers,
+      turnOrder,
+      status: session.status,
+      activePlayerId: session.activePlayerId || turnOrder[0],
+    };
+    sessions[idx] = updated;
+    setSessions(sessions);
+    const states = getStates();
+    const st = states[sessionId];
+    if (st) {
+      const count = updatedPlayers.length;
+      const balances = { ...(st.balances || {}) };
+      const rugsLeft = { ...(st.rugsLeft || {}) };
+      if (!(me.id in balances)) {
+        balances[me.id] = defaultCoinsForCount(count);
+      }
+      if (!(me.id in rugsLeft)) {
+        rugsLeft[me.id] = defaultRugsForCount(count);
+      }
+      states[sessionId] = { ...st, balances, rugsLeft };
+      setStates(states);
+    } else {
+      ensureGameState(updated);
+    }
     return updated;
   },
   async deleteSession(sessionId: string, token?: string) {
