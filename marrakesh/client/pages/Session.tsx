@@ -21,13 +21,16 @@ export default function SessionPage() {
   useEffect(() => {
     (async () => {
       try {
-        const s = await API.getSession(id, token ?? undefined);
+        let s = await API.getSession(id, token ?? undefined);
+        if (user && !s.players.some((p) => p.id === user.id)) {
+          s = await API.joinSession(id, token ?? undefined);
+        }
         setSession(s);
       } catch (e: any) {
         toast.error(e.message || "Сессия не найдена");
       }
     })();
-  }, [id, token]);
+  }, [id, token, user]);
 
   useEffect(() => {
     function startPoll() {
@@ -98,7 +101,7 @@ export default function SessionPage() {
   }, [state, size]);
 
   async function onRotate(turn: "left" | "right") {
-    try { const st = await API.rotate(id, turn, token ?? undefined); setState(st); } catch (e: any) { toast.error(e.message || "Ошибка поворота"); }
+    try { const st = await API.rotate(id, turn, token ?? undefined); setState(st); } catch (e: any) { toast.error(e.message || "��шибка поворота"); }
   }
   async function onRoll() {
     try { const st = await API.rollDice(id, token ?? undefined); setState(st); setPlacingPhase(1); setFirstCell(null); } catch (e: any) { toast.error(e.message || "Ошибка броска"); }
