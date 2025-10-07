@@ -11,7 +11,7 @@ const RUG_TEXTURE_URL = "https://cdn.builder.io/api/v1/image/assets%2F9c98f74ce2
 
 export default function SessionPage() {
   const { id = "" } = useParams();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const [session, setSession] = useState<Session | null>(null);
   const [state, setState] = useState<GameState | null>(null);
   const [placingPhase, setPlacingPhase] = useState<0 | 1 | 2>(0); // 0=not placing, 1=pick first, 2=pick second
